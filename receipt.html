@@ -22,7 +22,7 @@
   <select id="child"></select>
   <input id="payer" placeholder="Dibayar oleh (parent's name)">
   <input id="phone" type="tel" placeholder="Parent's WhatsApp, e.g. 0123456789">
-  <input id="month" placeholder="Untuk bulan, e.g. Januari 2027">
+  <label>Untuk bulan <input id="month" type="month"></label>
   <div id="items"></div>
   <input id="remark" placeholder="Remark (optional)">
   <p><strong id="total">Total: RM0.00</strong></p>
@@ -31,6 +31,12 @@
 <p id="status" role="status"></p>
 <a id="pdf" class="btn" target="_blank" rel="noopener" hidden>View / download PDF</a>
 <a id="wa" class="btn" target="_blank" rel="noopener" hidden>Send via WhatsApp</a>
+<div id="reports" hidden>
+  <h3>Monthly report &amp; unpaid fees</h3>
+  <input id="reportMonth" type="month">
+  <button id="run">Show report</button>
+  <div id="results"></div>
+</div>
 <a href="index.html">Back to attendance</a>
 
 <script>
@@ -51,12 +57,54 @@ async function send(body) {
   return res.json();
 }
 
+let children = [];
+function fillParent() {
+  const c = children.find(c => c.id === $('child').value) || {};
+  $('payer').value = c.parent || '';
+  $('phone').value = c.phone || '';
+}
+$('child').onchange = fillParent;
+const monthLabel = v => v ? ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'][v.slice(5) - 1] + ' ' + v.slice(0, 4) : '';
+
+function add(tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  $('results').append(el);
+  return el;
+}
+
+$('run').onclick = async () => {
+  $('run').disabled = true;
+  $('results').textContent = 'Loading…';
+  try {
+    const data = await send({ action: 'report', month: $('reportMonth').value });
+    $('results').textContent = '';
+    add('p', data.message);
+    (data.rows || []).forEach(r => {
+      add('p', r.name + ': ' + r.days + ' days, ' + r.hours + ' h, ' + r.late + ' late' +
+        (r.missing ? ', ' + r.missing + ' no check-out' : '') + (r.paid ? ' · Paid' : ' · UNPAID'));
+      if (!r.paid && r.phone) {
+        const link = add('a', 'Send fee reminder');
+        link.target = '_blank';
+        link.href = 'https://wa.me/' + r.phone.replace(/\D/g, '').replace(/^0/, '60') + '?text=' +
+          encodeURIComponent('Salam, peringatan mesra: yuran ' + r.name + ' untuk ' + data.label + ' belum direkodkan. Terima kasih. - Taska Cutie');
+      }
+    });
+  } catch (e) {
+    $('results').textContent = 'Cannot reach the sheet.';
+  }
+  $('run').disabled = false;
+};
+
 $('unlock').onclick = async () => {
   $('status').textContent = 'Loading…';
   try {
     const data = await send({ action: 'children' });
     if (!data.ok) return $('status').textContent = data.message;
-    data.children.forEach(c => $('child').add(new Option(c.name + ' (' + c.id + ')', c.id)));
+    children = data.children;
+    children.forEach(c => $('child').add(new Option(c.name + ' (' + c.id + ')', c.id)));
+    fillParent();
+    $('reports').hidden = false;
     $('login').hidden = true;
     $('form').hidden = false;
     $('status').textContent = '';
@@ -71,7 +119,7 @@ $('create').onclick = async () => {
   $('status').textContent = 'Creating receipt…';
   try {
     const data = await send({ action: 'receipt', childId: $('child').value, payer: $('payer').value,
-      phone: $('phone').value, month: $('month').value, remark: $('remark').value, items: items() });
+      phone: $('phone').value, month: monthLabel($('month').value), remark: $('remark').value, items: items() });
     $('status').textContent = data.message;
     if (data.ok) {
       $('pdf').href = data.pdfUrl;
