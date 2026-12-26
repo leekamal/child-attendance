@@ -119,13 +119,12 @@
 
   <!-- Main parent scanner screen -->
   <div id="mainView">
-    <button id="start">Start scanning</button>
+    <button id="start" type="button">Start scanning</button>
     <button id="galleryBtn" type="button">Scan from gallery</button>
-    <input id="galleryInput" type="file" accept="image/*" hidden>
     <div id="reader"></div>
   </div>
 
-  <p id="status" role="status">Tap "Start scanning" or pick a QR image</p>
+  <p id="status" role="status" hidden></p>
   <a id="waBtn" class="btn" href="#" target="_blank" rel="noopener" hidden>Notify Teacher on WhatsApp</a>
 
   <!-- Small register button (Teacher PIN required) -->
@@ -158,7 +157,18 @@ let busy = false, lastId = '', lastAt = 0;
 let scanner = null;
 let scanningActive = false;
 
+const filePicker = document.createElement('input');
+filePicker.type = 'file';
+filePicker.accept = 'image/*';
+
 function show(text, cls) {
+  if (!text) {
+    $('status').textContent = '';
+    $('status').className = '';
+    $('status').hidden = true;
+    return;
+  }
+  $('status').hidden = false;
   $('status').textContent = text;
   $('status').className = cls || '';
 }
@@ -229,9 +239,9 @@ $('start').onclick = async () => {
 };
 
 // 2. Scan QR from gallery
-$('galleryBtn').onclick = () => $('galleryInput').click();
+$('galleryBtn').onclick = () => filePicker.click();
 
-$('galleryInput').onchange = async (e) => {
+filePicker.onchange = async (e) => {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   await stopCamera();
@@ -239,12 +249,12 @@ $('galleryInput').onchange = async (e) => {
   $('waBtn').hidden = true;
   try {
     const decodedText = await getScanner().scanFile(file, true);
-    lastId = ''; // allow re-testing the same image immediately
+    lastId = '';
     await onScan(decodedText);
   } catch (err) {
     show('No QR code found in that image. Try a clearer photo.', 'bad');
   }
-  e.target.value = '';
+  filePicker.value = '';
 };
 
 // 3. Open teacher PIN prompt
@@ -263,7 +273,7 @@ $('pinCancel').onclick = () => {
   $('pinPanel').hidden = true;
   $('mainView').hidden = false;
   $('registerOpen').hidden = false;
-  show('Tap "Start scanning" or pick a QR image');
+  show('');
 };
 
 // 4. Verify teacher PIN
@@ -317,7 +327,7 @@ $('regBack').onclick = () => {
   $('mainView').hidden = false;
   $('registerOpen').hidden = false;
   $('pin').value = '';
-  show('Tap "Start scanning" or pick a QR image');
+  show('');
 };
 </script>
 </body>
