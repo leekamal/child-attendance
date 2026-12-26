@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Peringatan - Taska Cutie</title>
+<title>Reminders - Taska Cutie</title>
 <style>
   body { font-family: system-ui, sans-serif; max-width: 420px; margin: auto; padding: 16px; text-align: center; background: #ffe4ef; color: #27245f; }
   input, button, .btn { font-size: 1rem; padding: 12px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border: 0; border-radius: 12px; display: block; }
@@ -13,14 +13,14 @@
 </style>
 </head>
 <body>
-<h2>Peringatan Yuran</h2>
+<h2>Reminders</h2>
 <div id="login">
-  <input id="pin" type="password" inputmode="numeric" placeholder="PIN Guru">
-  <button id="open">Lihat peringatan</button>
+  <input id="pin" type="password" inputmode="numeric" placeholder="Teacher PIN">
+  <button id="open">View reminders</button>
 </div>
 <p id="status" role="status"></p>
 <div id="list"></div>
-<a href="index.html">Kembali</a>
+<a href="index.html">Back</a>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzsqenYQLUBfnNbK4LJZ9kJTFiUOBmoCRUS3FxtoCP_GTMEeF0FvdKzd6thNSJu3W0/exec';
 const $ = id => document.getElementById(id);
@@ -31,26 +31,26 @@ function add(parent, tag, text) {
   return el;
 }
 $('open').onclick = async () => {
-  $('status').textContent = 'Memuatkan…';
+  $('status').textContent = 'Loading…';
   try {
     const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'reminders', pin: $('pin').value.trim() }) });
     const data = await res.json();
     if (!data.ok) return $('status').textContent = data.message;
     $('login').hidden = true;
-    $('status').textContent = data.list.length ? 'Tekan butang untuk hantar kepada ibu bapa.' : 'Tiada peringatan buat masa ini.';
+    $('status').textContent = data.list.length ? 'Tap a button to send the reminder to the parent.' : 'No reminders right now.';
     data.list.forEach(r => {
       const card = add($('list'), 'div', '');
       card.className = 'card';
       add(card, 'strong', r.name);
       add(card, 'p', r.title + ': RM' + r.total.toFixed(2));
-      if (!r.waUrl) return add(card, 'p', 'Tiada nombor WhatsApp');
-      const a = add(card, 'a', 'Hantar WhatsApp');
+      if (!r.waUrl) return add(card, 'p', 'No WhatsApp number');
+      const a = add(card, 'a', 'Send WhatsApp');
       a.className = 'btn';
       a.href = r.waUrl;
       a.target = '_blank';
     });
   } catch (e) {
-    $('status').textContent = 'Tidak dapat menghubungi Google Sheet.';
+    $('status').textContent = 'Cannot reach the Google Sheet.';
   }
 };
 </script>
