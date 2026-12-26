@@ -38,7 +38,7 @@
 
   <!-- Main parent scanner screen -->
   <div id="mainView">
-    <button id="start" type="button">Start scanning</button>
+    <button id="start" type="button">Scan QR</button>
     <button id="galleryBtn" type="button">Scan from gallery</button>
     <div id="reader"></div>
   </div>
@@ -46,9 +46,10 @@
   <p id="status" role="status" hidden></p>
 
   <!-- Small register button (Teacher PIN required) -->
-  <button id="registerOpen" type="button">Register child</button>
-  <button id="receiptOpen" type="button" onclick="location.href='receipt.html'">Resit</button>
-
+<div>
+  <button id="registerOpen" type="button">Register Child</button>
+  <button id="receiptOpen" type="button" onclick="location.href='receipt.html'">Generate Receipt</button>
+</div>
   <!-- Teacher PIN panel -->
   <div id="pinPanel" class="panel" hidden>
     <input id="pin" type="password" inputmode="numeric" placeholder="Teacher PIN">
