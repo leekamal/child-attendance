@@ -3,119 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taska Cutie</title>
+<title>ATTENDANCE</title>
 <style>
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    max-width: 420px;
-    margin: auto;
-    padding: 20px 16px 32px;
-    text-align: center;
-    background: #fff;
-    color: #172033;
-  }
-  #logo {
-    max-width: 80px;
-    max-height: 80px;
-    width: auto;
-    height: auto;
-    display: block;
-    margin: 0 auto 8px;
-    object-fit: contain;
-  }
-  h1 {
-    margin: 0 0 20px;
-    font-size: 1.5rem;
-    letter-spacing: 0.08em;
-    font-weight: 800;
-  }
-  input, button, a.btn {
-    font-size: 1rem;
-    padding: 13px;
-    width: 100%;
-    box-sizing: border-box;
-    margin-bottom: 10px;
-    border-radius: 10px;
-    display: block;
-    text-decoration: none;
-  }
-  input {
-    border: 1px solid #cbd5e1;
-  }
-  button {
-    background: #1f5fbf;
-    color: #fff;
-    border: 0;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  button:disabled {
-    opacity: 0.6;
-  }
-  #start {
-    font-size: 1.15rem;
-    padding: 16px;
-  }
-  #galleryBtn {
-    background: #eef2ff;
-    color: #1f5fbf;
-    border: 1px solid #c7d2fe;
-  }
-  #waBtn {
-    background: #25D366;
-    color: #fff;
-    font-weight: 700;
-    margin-top: 10px;
-  }
-  #registerOpen {
-    width: auto;
-    display: inline-block;
-    margin: 22px auto 0;
-    padding: 8px 18px;
-    font-size: 0.85rem;
-    background: #f1f5f9;
-    color: #475569;
-    border: 1px solid #cbd5e1;
-  }
-  #reader {
-    margin: 12px 0;
-  }
-  #status {
-    font-size: 1.1rem;
-    font-weight: 600;
-    padding: 16px;
-    border-radius: 10px;
-    background: #eef1f6;
-    margin-top: 12px;
-  }
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 420px; margin: auto; padding: 20px 16px 32px; text-align: center; background: #fff; color: #172033; }
+  #logo { max-width: 140px; max-height: 140px; width: auto; height: auto; display: block; margin: 0 auto 8px; object-fit: contain; }
+  h1 { margin: 0 0 20px; font-size: 1.5rem; letter-spacing: 0.08em; font-weight: 800; }
+  input, button { font-size: 1rem; padding: 13px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border-radius: 10px; display: block; text-decoration: none; }
+  input { border: 1px solid #cbd5e1; }
+  button { background: #1f5fbf; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: 0.6; }
+  [hidden] { display: none !important; }
+  #start { font-size: 1.15rem; padding: 16px; }
+  #galleryBtn { background: #eef2ff; color: #1f5fbf; border: 1px solid #c7d2fe; }
+  #registerOpen { width: auto; display: inline-block; margin: 22px auto 0; padding: 8px 18px; font-size: 0.85rem; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+  #reader { margin: 12px 0; }
+  #status { font-size: 1.1rem; font-weight: 600; padding: 16px; border-radius: 10px; background: #eef1f6; margin-top: 12px; }
   #status.ok { background: #c9f0d3; color: #14532d; }
   #status.bad { background: #ffd6d1; color: #7f1d1d; }
-  .panel {
-    margin-top: 14px;
-    padding: 14px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background: #f8fafc;
-  }
-  .btn-secondary {
-    background: #64748b;
-  }
-  #card img {
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 6px;
-    background: #fff;
-  }
-  #caption {
-    font-size: 0.9rem;
-    color: #475569;
-    margin-top: 6px;
-  }
+  .panel { margin-top: 14px; padding: 14px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+  .btn-secondary { background: #64748b; }
+  #card img { border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; background: #fff; }
+  #caption { font-size: 0.9rem; color: #475569; margin-top: 6px; }
 </style>
 </head>
 <body>
   <img id="logo" src="cutie-logo.png" alt="Cutie Logo" onerror="this.style.display='none'">
-  <h1></h1>
+  <h1>ATTENDANCE</h1>
 
   <!-- Main parent scanner screen -->
   <div id="mainView">
@@ -125,7 +38,6 @@
   </div>
 
   <p id="status" role="status" hidden></p>
-  <a id="waBtn" class="btn" href="#" target="_blank" rel="noopener" hidden>Send WhatsApp Proof Receipt</a>
 
   <!-- Small register button (Teacher PIN required) -->
   <button id="registerOpen" type="button">Register child</button>
@@ -162,14 +74,8 @@ filePicker.type = 'file';
 filePicker.accept = 'image/*';
 
 function show(text, cls) {
-  if (!text) {
-    $('status').textContent = '';
-    $('status').className = '';
-    $('status').hidden = true;
-    return;
-  }
-  $('status').hidden = false;
-  $('status').textContent = text;
+  $('status').hidden = !text;
+  $('status').textContent = text || '';
   $('status').className = cls || '';
 }
 
@@ -180,9 +86,7 @@ function getScanner() {
 
 async function stopCamera() {
   if (scanner && scanningActive) {
-    try {
-      await scanner.stop();
-    } catch (e) {}
+    try { await scanner.stop(); } catch (e) {}
     scanningActive = false;
     $('start').hidden = false;
     $('start').disabled = false;
@@ -201,15 +105,14 @@ async function send(body) {
 async function onScan(id) {
   if (busy || !id || (id === lastId && Date.now() - lastAt < 8000)) return;
   busy = true;
-  $('waBtn').hidden = true;
   show('Saving…');
   try {
     const data = await send({ id });
     show(data.message, data.ok ? 'ok' : 'bad');
     if (data.ok && navigator.vibrate) navigator.vibrate(150);
-    if (data.ok && data.whatsappUrl) {
-      $('waBtn').href = data.whatsappUrl;
-      $('waBtn').hidden = false;
+    if (data.ok) {
+      await stopCamera(); // close the camera so the same code isn't scanned again
+      $('start').textContent = 'Scan next child';
     }
     lastId = id;
     lastAt = Date.now();
@@ -222,13 +125,8 @@ async function onScan(id) {
 // 1. Live camera scan
 $('start').onclick = async () => {
   $('start').disabled = true;
-  $('waBtn').hidden = true;
   try {
-    await getScanner().start(
-      { facingMode: 'environment' },
-      { fps: 10, qrbox: 240 },
-      onScan
-    );
+    await getScanner().start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, onScan);
     scanningActive = true;
     $('start').hidden = true;
     show('Ready to scan');
@@ -246,7 +144,6 @@ filePicker.onchange = async (e) => {
   if (!file) return;
   await stopCamera();
   show('Reading QR from gallery…');
-  $('waBtn').hidden = true;
   try {
     const decodedText = await getScanner().scanFile(file, true);
     lastId = '';
@@ -262,18 +159,10 @@ $('registerOpen').onclick = async () => {
   await stopCamera();
   $('mainView').hidden = true;
   $('registerOpen').hidden = true;
-  $('waBtn').hidden = true;
   $('pinPanel').hidden = false;
   $('registerPanel').hidden = true;
   $('pin').value = '';
   show('Enter teacher PIN to register a child');
-};
-
-$('pinCancel').onclick = () => {
-  $('pinPanel').hidden = true;
-  $('mainView').hidden = false;
-  $('registerOpen').hidden = false;
-  show('');
 };
 
 // 4. Verify teacher PIN
@@ -321,14 +210,16 @@ $('save').onclick = async () => {
 };
 
 // 6. Back to scanning
-$('regBack').onclick = () => {
+function backToScanning() {
   $('registerPanel').hidden = true;
   $('pinPanel').hidden = true;
   $('mainView').hidden = false;
   $('registerOpen').hidden = false;
   $('pin').value = '';
   show('');
-};
+}
+$('pinCancel').onclick = backToScanning;
+$('regBack').onclick = backToScanning;
 </script>
 </body>
 </html>
