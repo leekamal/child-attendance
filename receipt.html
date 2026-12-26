@@ -46,12 +46,6 @@
 <p id="status" role="status"></p>
 <a id="pdf" class="btn" target="_blank" rel="noopener" hidden>View / download PDF</a>
 <a id="wa" class="btn" target="_blank" rel="noopener" hidden>Send via WhatsApp</a>
-<div id="reports" hidden>
-  <h3>Monthly report &amp; unpaid fees</h3>
-  <input id="reportMonth" type="month">
-  <button id="run">Show report</button>
-  <div id="results"></div>
-</div>
 <a class="back" href="index.html">Back to Main</a>
 
 <script>
@@ -81,35 +75,6 @@ function fillParent() {
 $('child').onchange = fillParent;
 const monthLabel = v => v ? ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'][v.slice(5) - 1] + ' ' + v.slice(0, 4) : '';
 
-function add(tag, text) {
-  const el = document.createElement(tag);
-  el.textContent = text;
-  $('results').append(el);
-  return el;
-}
-
-$('run').onclick = async () => {
-  $('run').disabled = true;
-  $('results').textContent = 'Loading…';
-  try {
-    const data = await send({ action: 'report', month: $('reportMonth').value });
-    $('results').textContent = '';
-    add('p', data.message);
-    (data.rows || []).forEach(r => {
-      add('p', r.name + ': ' + r.days + ' days, ' + r.late + ' late (RM' + r.fee + ')' +
-        (r.missing ? ', ' + r.missing + ' no check-out' : '') + ' · Outstanding RM' + r.due.toFixed(2));
-      if (r.waUrl) {
-        const link = add('a', 'Send fee reminder');
-        link.target = '_blank';
-        link.href = r.waUrl;
-      }
-    });
-  } catch (e) {
-    $('results').textContent = 'Cannot reach the sheet.';
-  }
-  $('run').disabled = false;
-};
-
 $('unlock').onclick = async () => {
   $('status').textContent = 'Loading…';
   try {
@@ -118,7 +83,6 @@ $('unlock').onclick = async () => {
     children = data.children;
     children.forEach(c => $('child').add(new Option(c.name + ' (' + c.id + ')', c.id)));
     fillParent();
-    $('reports').hidden = false;
     $('login').hidden = true;
     $('form').hidden = false;
     $('status').textContent = '';
