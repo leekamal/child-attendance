@@ -24,6 +24,7 @@
   <input id="phone" type="tel" placeholder="Parent's WhatsApp, e.g. 0123456789">
   <label>Untuk bulan <input id="month" type="month"></label>
   <div id="items"></div>
+  <datalist id="fees"><option value="Yuran Bulanan"><option value="Yuran Lewat Ambil"><option value="Yuran Pendaftaran"></datalist>
   <input id="remark" placeholder="Remark (optional)">
   <p><strong id="total">Total: RM0.00</strong></p>
   <button id="create">Create receipt</button>
@@ -37,12 +38,12 @@
   <button id="run">Show report</button>
   <div id="results"></div>
 </div>
-<a href="index.html">Back to Main</a>
+<a href="index.html">Back to attendance</a>
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzsqenYQLUBfnNbK4LJZ9kJTFiUOBmoCRUS3FxtoCP_GTMEeF0FvdKzd6thNSJu3W0/exec';
 const $ = id => document.getElementById(id);
-$('items').innerHTML = '<div class="item"><input placeholder="Description"><input type="number" min="1" placeholder="Qty"><input type="number" min="0" step="0.01" placeholder="RM/unit"></div>'.repeat(3);
+$('items').innerHTML = '<div class="item"><input list="fees" placeholder="Description"><input type="number" min="1" placeholder="Qty"><input type="number" min="0" step="0.01" placeholder="RM/unit"></div>'.repeat(3);
 const items = () => [...document.querySelectorAll('.item')].map(row => {
   const [desc, qty, price] = [...row.children].map(i => i.value);
   return { desc, qty, price };
@@ -81,13 +82,12 @@ $('run').onclick = async () => {
     $('results').textContent = '';
     add('p', data.message);
     (data.rows || []).forEach(r => {
-      add('p', r.name + ': ' + r.days + ' days, ' + r.hours + ' h, ' + r.late + ' late' +
-        (r.missing ? ', ' + r.missing + ' no check-out' : '') + (r.paid ? ' · Paid' : ' · UNPAID'));
-      if (!r.paid && r.phone) {
+      add('p', r.name + ': ' + r.days + ' days, ' + r.late + ' late (RM' + r.fee + ')' +
+        (r.missing ? ', ' + r.missing + ' no check-out' : '') + ' · Outstanding RM' + r.due.toFixed(2));
+      if (r.waUrl) {
         const link = add('a', 'Send fee reminder');
         link.target = '_blank';
-        link.href = 'https://wa.me/' + r.phone.replace(/\D/g, '').replace(/^0/, '60') + '?text=' +
-          encodeURIComponent('Salam, peringatan mesra: yuran ' + r.name + ' untuk ' + data.label + ' belum direkodkan. Terima kasih. - Taska Cutie');
+        link.href = r.waUrl;
       }
     });
   } catch (e) {
