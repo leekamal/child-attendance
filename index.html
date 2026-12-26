@@ -3,48 +3,204 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Child attendance</title>
+<title>ATTENDANCE</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 420px; margin: auto; padding: 16px; text-align: center; background: #fff; color: #172033; }
-  input, button { font-size: 1rem; padding: 12px; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
-  button { background: #1f5fbf; color: #fff; border: 0; border-radius: 8px; }
-  #status { font-size: 1.3rem; font-weight: 600; padding: 18px; border-radius: 8px; background: #eef1f6; }
-  #status.ok { background: #c9f0d3; }
-  #status.bad { background: #ffd6d1; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 420px;
+    margin: auto;
+    padding: 20px 16px 32px;
+    text-align: center;
+    background: #fff;
+    color: #172033;
+  }
+  #logo {
+    max-width: 140px;
+    max-height: 140px;
+    width: auto;
+    height: auto;
+    display: block;
+    margin: 0 auto 8px;
+    object-fit: contain;
+  }
+  h1 {
+    margin: 0 0 20px;
+    font-size: 1.5rem;
+    letter-spacing: 0.08em;
+    font-weight: 800;
+  }
+  input, button, a.btn {
+    font-size: 1rem;
+    padding: 13px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    display: block;
+    text-decoration: none;
+  }
+  input {
+    border: 1px solid #cbd5e1;
+  }
+  button {
+    background: #1f5fbf;
+    color: #fff;
+    border: 0;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.6;
+  }
+  #start {
+    font-size: 1.15rem;
+    padding: 16px;
+  }
+  #galleryBtn {
+    background: #eef2ff;
+    color: #1f5fbf;
+    border: 1px solid #c7d2fe;
+  }
+  #waBtn {
+    background: #25D366;
+    color: #fff;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+  #registerOpen {
+    width: auto;
+    display: inline-block;
+    margin: 22px auto 0;
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+  #reader {
+    margin: 12px 0;
+  }
+  #status {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 16px;
+    border-radius: 10px;
+    background: #eef1f6;
+    margin-top: 12px;
+  }
+  #status.ok { background: #c9f0d3; color: #14532d; }
+  #status.bad { background: #ffd6d1; color: #7f1d1d; }
+  .panel {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  .btn-secondary {
+    background: #64748b;
+  }
+  #card img {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px;
+    background: #fff;
+  }
+  #caption {
+    font-size: 0.9rem;
+    color: #475569;
+    margin-top: 6px;
+  }
 </style>
 </head>
 <body>
-<h1>Child attendance</h1>
-<input id="pin" type="password" placeholder="Teacher PIN">
-<button id="start">Start scanning</button>
-<div id="reader"></div>
-<p id="status" role="status">Enter PIN, then start</p>
+  <img id="logo" src="cutie-logo.png" alt="Cutie Logo" onerror="this.style.display='none'">
+  <h1>ATTENDANCE</h1>
+
+  <!-- Main parent scanner screen -->
+  <div id="mainView">
+    <button id="start">Start scanning</button>
+    <button id="galleryBtn" type="button">Scan from gallery</button>
+    <input id="galleryInput" type="file" accept="image/*" hidden>
+    <div id="reader"></div>
+  </div>
+
+  <p id="status" role="status">Tap "Start scanning" or pick a QR image</p>
+  <a id="waBtn" class="btn" href="#" target="_blank" rel="noopener" hidden>Notify Teacher on WhatsApp</a>
+
+  <!-- Small register button (Teacher PIN required) -->
+  <button id="registerOpen" type="button">Register child</button>
+
+  <!-- Teacher PIN panel -->
+  <div id="pinPanel" class="panel" hidden>
+    <input id="pin" type="password" inputmode="numeric" placeholder="Teacher PIN">
+    <button id="unlock" type="button">Unlock</button>
+    <button id="pinCancel" class="btn-secondary" type="button">Cancel</button>
+  </div>
+
+  <!-- Teacher Register New Child panel -->
+  <div id="registerPanel" class="panel" hidden>
+    <input id="name" placeholder="Child's name" maxlength="80">
+    <input id="group" placeholder="Class" maxlength="80">
+    <button id="save" type="button">Save child</button>
+    <button id="regBack" class="btn-secondary" type="button">Back to scanning</button>
+    <figure id="card" hidden>
+      <img id="qr" alt="Child's QR code" width="220">
+      <figcaption id="caption"></figcaption>
+    </figure>
+  </div>
 
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbzsqenYQLUBfnNbK4LJZ9kJTFiUOBmoCRUS3FxtoCP_GTMEeF0FvdKzd6thNSJu3W0/exec';
 const $ = id => document.getElementById(id);
 let busy = false, lastId = '', lastAt = 0;
-
-try { $('pin').value = localStorage.getItem('pin') || ''; } catch (e) {}
+let scanner = null;
+let scanningActive = false;
 
 function show(text, cls) {
   $('status').textContent = text;
   $('status').className = cls || '';
 }
 
+function getScanner() {
+  if (!scanner) scanner = new Html5Qrcode('reader');
+  return scanner;
+}
+
+async function stopCamera() {
+  if (scanner && scanningActive) {
+    try {
+      await scanner.stop();
+    } catch (e) {}
+    scanningActive = false;
+    $('start').hidden = false;
+    $('start').disabled = false;
+  }
+}
+
+async function send(body) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
 async function onScan(id) {
-  if (busy || (id === lastId && Date.now() - lastAt < 8000)) return;
+  if (busy || !id || (id === lastId && Date.now() - lastAt < 8000)) return;
   busy = true;
+  $('waBtn').hidden = true;
   show('Saving…');
   try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      body: JSON.stringify({ id, pin: $('pin').value })
-    });
-    const data = await res.json();
+    const data = await send({ id });
     show(data.message, data.ok ? 'ok' : 'bad');
     if (data.ok && navigator.vibrate) navigator.vibrate(150);
+    if (data.ok && data.whatsappUrl) {
+      $('waBtn').href = data.whatsappUrl;
+      $('waBtn').hidden = false;
+    }
     lastId = id;
     lastAt = Date.now();
   } catch (e) {
@@ -53,19 +209,115 @@ async function onScan(id) {
   busy = false;
 }
 
+// 1. Live camera scan
 $('start').onclick = async () => {
-  if (!$('pin').value) return show('Enter the PIN first', 'bad');
-  try { localStorage.setItem('pin', $('pin').value); } catch (e) {}
   $('start').disabled = true;
+  $('waBtn').hidden = true;
   try {
-    await new Html5Qrcode('reader').start(
-      { facingMode: 'environment' }, { fps: 10, qrbox: 240 }, onScan);
+    await getScanner().start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: 240 },
+      onScan
+    );
+    scanningActive = true;
     $('start').hidden = true;
     show('Ready to scan');
   } catch (e) {
     $('start').disabled = false;
-    show('Camera blocked. Allow camera access and use an https link.', 'bad');
+    show('Camera blocked. Allow camera access or use Scan from gallery.', 'bad');
   }
+};
+
+// 2. Scan QR from gallery
+$('galleryBtn').onclick = () => $('galleryInput').click();
+
+$('galleryInput').onchange = async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  await stopCamera();
+  show('Reading QR from gallery…');
+  $('waBtn').hidden = true;
+  try {
+    const decodedText = await getScanner().scanFile(file, true);
+    lastId = ''; // allow re-testing the same image immediately
+    await onScan(decodedText);
+  } catch (err) {
+    show('No QR code found in that image. Try a clearer photo.', 'bad');
+  }
+  e.target.value = '';
+};
+
+// 3. Open teacher PIN prompt
+$('registerOpen').onclick = async () => {
+  await stopCamera();
+  $('mainView').hidden = true;
+  $('registerOpen').hidden = true;
+  $('waBtn').hidden = true;
+  $('pinPanel').hidden = false;
+  $('registerPanel').hidden = true;
+  $('pin').value = '';
+  show('Enter teacher PIN to register a child');
+};
+
+$('pinCancel').onclick = () => {
+  $('pinPanel').hidden = true;
+  $('mainView').hidden = false;
+  $('registerOpen').hidden = false;
+  show('Tap "Start scanning" or pick a QR image');
+};
+
+// 4. Verify teacher PIN
+$('unlock').onclick = async () => {
+  const pin = $('pin').value.trim();
+  if (!pin) return show('Enter the PIN first', 'bad');
+  $('unlock').disabled = true;
+  show('Checking PIN…');
+  try {
+    const data = await send({ action: 'login', pin });
+    if (data.ok) {
+      $('pinPanel').hidden = true;
+      $('registerPanel').hidden = false;
+      show('Enter the new child\u2019s details', 'ok');
+    } else {
+      show(data.message, 'bad');
+    }
+  } catch (e) {
+    show('Cannot reach the sheet. Check connection and web app URL.', 'bad');
+  }
+  $('unlock').disabled = false;
+};
+
+// 5. Save new child (teacher only)
+$('save').onclick = async () => {
+  $('save').disabled = true;
+  $('card').hidden = true;
+  show('Saving…');
+  try {
+    const name = $('name').value.trim();
+    const group = $('group').value.trim();
+    const pin = $('pin').value.trim();
+    const data = await send({ action: 'add', name, group, pin });
+    show(data.message, data.ok ? 'ok' : 'bad');
+    if (data.id) {
+      $('qr').src = 'https://quickchart.io/qr?size=300&text=' + encodeURIComponent(data.id);
+      $('caption').textContent = name + ' (' + data.id + '). Long-press or right-click to save QR.';
+      $('card').hidden = false;
+    }
+    if (data.ok) $('name').value = '';
+  } catch (e) {
+    show('No connection. Check the sheet before saving again.', 'bad');
+  }
+  $('save').disabled = false;
+};
+
+// 6. Back to scanning
+$('regBack').onclick = () => {
+  $('registerPanel').hidden = true;
+  $('pinPanel').hidden = true;
+  $('mainView').hidden = false;
+  $('registerOpen').hidden = false;
+  $('pin').value = '';
+  show('Tap "Start scanning" or pick a QR image');
 };
 </script>
 </body>
