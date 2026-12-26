@@ -44,8 +44,40 @@ function add(parent, tag, text) {
   parent.append(el);
   return el;
 }
+// Editable amounts on a child's card
+function editor(card, child, reload) {
+  const reason = document.createElement('input');
+  reason.placeholder = 'Reason for change (optional)';
+  (child.lines || []).forEach(line => {
+    const label = document.createElement('label');
+    label.textContent = line.name + ' (RM)';
+    const amount = document.createElement('input');
+    amount.type = 'number';
+    amount.min = 0;
+    amount.step = '0.01';
+    amount.value = line.amount.toFixed(2);
+    const save = document.createElement('button');
+    save.textContent = 'Save amount';
+    save.onclick = async () => {
+      if (!confirm('Change ' + line.name + ' for ' + child.name + ' to RM' + amount.value + '?')) return;
+      save.disabled = true;
+      try {
+        const data = await send({ action: 'adjust', childId: child.id, item: line.name, amount: amount.value, reason: reason.value });
+        if (data.ok) return reload();
+        $('status').textContent = data.message;
+      } catch (e) {
+        $('status').textContent = 'Connection lost. Reload before trying again.';
+      }
+      save.disabled = false;
+    };
+    card.append(label, amount, save);
+  });
+  if ((child.lines || []).length) card.append(reason);
+}
+
 $('open').onclick = async () => {
   $('status').textContent = 'Loading…';
+  $('list').textContent = '';
   try {
     const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'reminders', pin: $('pin').value.trim() }) });
     const data = await res.json();
@@ -57,6 +89,7 @@ $('open').onclick = async () => {
       card.className = 'card';
       add(card, 'strong', r.name);
       add(card, 'p', r.title + ': RM' + r.total.toFixed(2));
+      editor(card, r, () => $('open').onclick());
       if (!r.waUrl) return add(card, 'p', 'No WhatsApp number');
       const a = add(card, 'a', 'Send WhatsApp');
       a.className = 'btn';
