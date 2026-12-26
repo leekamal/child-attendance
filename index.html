@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
   body { font-family: system-ui, -apple-system, sans-serif; max-width: 420px; margin: auto; padding: 20px 16px 32px; text-align: center; background: #fff; color: #172033; }
   #logo { max-width: 140px; max-height: 140px; width: auto; height: auto; display: block; margin: 0 auto 8px; object-fit: contain; }
@@ -27,18 +28,26 @@
   .btn-secondary { background: #64748b; }
   #card img { border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; background: #fff; }
   #caption { font-size: 0.9rem; color: #475569; margin-top: 6px; }
-
-  #registerOpen, #receiptOpen { width: auto; display: inline-block; margin: 22px 4px 0; padding: 8px 18px; font-size: 0.85rem; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-  #registerOpen[hidden] ~ #receiptOpen { display: none !important; }
+  /* Design B with pink background */
+  html { background: #ffe4ef; }
+  body { background: #ffe4ef; color: #27245f; font-family: Nunito, system-ui, sans-serif; }
+  button, input { font-family: inherit; }
+  h1 { letter-spacing: 0; }
+  #start { width: 230px; height: 230px; border-radius: 50%; margin: 28px auto 36px; background: #27348b; font-size: 2rem; font-weight: 800; box-shadow: 0 0 0 18px #fff; }
+  #start[hidden] { display: none; }
+  #galleryBtn { width: auto; margin: 0 auto; padding: 12px 24px; border-radius: 30px; background: #fff; border: 0; color: #27348b; }
+  .foot { display: flex; gap: 12px; margin-top: 36px; }
+  .foot #registerOpen, .foot #receiptOpen { flex: 1; margin: 0; padding: 15px; border: 0; border-radius: 30px; background: #fff; color: #27348b; font-size: 0.95rem; }
+  .foot #registerOpen[hidden] ~ #receiptOpen { display: none; }
 </style>
 </head>
 <body>
   <img id="logo" src="cutie-logo.png" alt="Cutie Logo" onerror="this.style.display='none'">
-  <h1></h1>
+  <h1>Taska Cutie</h1>
 
   <!-- Main parent scanner screen -->
   <div id="mainView">
-    <button id="start" type="button">Scan QR</button>
+    <button id="start" type="button">Tap to scan</button>
     <button id="galleryBtn" type="button">Scan from gallery</button>
     <div id="reader"></div>
   </div>
@@ -46,10 +55,11 @@
   <p id="status" role="status" hidden></p>
 
   <!-- Small register button (Teacher PIN required) -->
-<div>
-  <button id="registerOpen" type="button">Register Child</button>
-  <button id="receiptOpen" type="button" onclick="location.href='receipt.html'">Generate Receipt</button>
-</div>
+  <div class="foot">
+    <button id="registerOpen" type="button">Register child</button>
+    <button id="receiptOpen" type="button" onclick="location.href='receipt.html'">Resit</button>
+  </div>
+
   <!-- Teacher PIN panel -->
   <div id="pinPanel" class="panel" hidden>
     <input id="pin" type="password" inputmode="numeric" placeholder="Teacher PIN">
