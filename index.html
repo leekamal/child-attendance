@@ -24,6 +24,9 @@
   .btn-secondary { background: #64748b; }
   #card img { border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; background: #fff; }
   #caption { font-size: 0.9rem; color: #475569; margin-top: 6px; }
+
+  #registerOpen, #receiptOpen { width: auto; display: inline-block; margin: 22px 4px 0; padding: 8px 18px; font-size: 0.85rem; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+  #registerOpen[hidden] ~ #receiptOpen { display: none !important; }
 </style>
 </head>
 <body>
@@ -41,6 +44,7 @@
 
   <!-- Small register button (Teacher PIN required) -->
   <button id="registerOpen" type="button">Register child</button>
+  <button id="receiptOpen" type="button" onclick="location.href='receipt.html'">Resit</button>
 
   <!-- Teacher PIN panel -->
   <div id="pinPanel" class="panel" hidden>
