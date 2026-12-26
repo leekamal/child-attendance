@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report - Taska Cutie</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 420px; margin: auto; padding: 16px; text-align: center; background: #fff; color: #172033; }
+  input, select, button, .btn { font-size: 1rem; padding: 12px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 10px; display: block; }
+  button, .btn { background: #1f5fbf; color: #fff; font-weight: 600; text-decoration: none; }
+  .item { display: grid; grid-template-columns: 1fr 64px 90px; gap: 6px; }
+  [hidden] { display: none !important; }
+  /* shared look, same as the main page */
+  html, body { background: #ffe4ef; color: #27245f; font-family: Nunito, system-ui, sans-serif; }
+  body { max-width: 420px; margin: auto; padding: 20px 16px 32px; font-size: 1rem; }
+  h2 { font-size: 1.5rem; font-weight: 800; margin: 0 0 20px; }
+  h3 { font-size: 1.15rem; font-weight: 800; }
+  input, select, button, .btn { font-family: inherit; font-size: 1rem; }
+  input, select { background: #fff; color: #27245f; border: 1px solid #f3bcd3; border-radius: 12px; }
+  button, .btn { background: #27348b; color: #fff; font-weight: 800; border: 0; border-radius: 30px; padding: 14px; }
+  button:disabled { opacity: 0.6; }
+  a { color: #27348b; font-weight: 600; }
+  a.btn { color: #fff; }
+  #results a { display: block; margin-bottom: 14px; }
+  .back { display: inline-block; margin-top: 20px; font-size: 1rem; font-weight: 800; }
+</style>
+<style>
+  body { text-align: center; }
+  input, button { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 10px; display: block; }
+  .card { background: #fff; border-radius: 14px; padding: 4px 12px 12px; margin-bottom: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h2>Monthly Report &amp; Unpaid Fees</h2>
+<div id="login">
+  <input id="pin" type="password" inputmode="numeric" placeholder="Teacher PIN">
+  <button id="unlock">Unlock</button>
+</div>
+<div id="form" hidden>
+  <input id="month" type="month" aria-label="Report month">
+  <button id="run">Show report</button>
+</div>
+<p id="status" role="status"></p>
+<div id="results"></div>
+<a class="back" href="index.html">Back to Main</a>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzsqenYQLUBfnNbK4LJZ9kJTFiUOBmoCRUS3FxtoCP_GTMEeF0FvdKzd6thNSJu3W0/exec';
+const $ = id => document.getElementById(id);
+
+async function send(body) {
+  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ ...body, pin: $('pin').value.trim() }) });
+  return res.json();
+}
+
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+
+$('unlock').onclick = async () => {
+  $('status').textContent = 'Checking PIN…';
+  try {
+    const data = await send({ action: 'login' });
+    if (!data.ok) return $('status').textContent = data.message;
+    $('login').hidden = true;
+    $('form').hidden = false;
+    $('status').textContent = '';
+  } catch (e) {
+    $('status').textContent = 'Cannot reach the sheet.';
+  }
+};
+
+$('run').onclick = async () => {
+  $('run').disabled = true;
+  $('results').textContent = '';
+  $('status').textContent = 'Loading…';
+  try {
+    const data = await send({ action: 'report', month: $('month').value });
+    $('status').textContent = data.message;
+    (data.rows || []).forEach(r => {
+      const card = add($('results'), 'div', '');
+      card.className = 'card';
+      add(card, 'h3', r.name);
+      add(card, 'p', r.days + ' days, ' + r.visits + ' visits, ' + r.hours + ' hours');
+      add(card, 'p', r.late + ' late (RM' + r.fee + ')' + (r.missing ? ', ' + r.missing + ' no check-out' : ''));
+      add(card, 'strong', 'Outstanding: RM' + r.due.toFixed(2));
+      if (r.waUrl) {
+        const link = add(card, 'a', 'Send fee reminder');
+        link.className = 'btn';
+        link.target = '_blank';
+        link.href = r.waUrl;
+        link.style.cssText = 'display:block;margin-top:10px;text-decoration:none';
+      }
+    });
+  } catch (e) {
+    $('status').textContent = 'Cannot reach the sheet.';
+  }
+  $('run').disabled = false;
+};
+</script>
+</body>
+</html>
