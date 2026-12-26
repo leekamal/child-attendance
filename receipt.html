@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resit - Taska Cutie</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 420px; margin: auto; padding: 16px; text-align: center; background: #fff; color: #172033; }
+  input, select, button, .btn { font-size: 1rem; padding: 12px; width: 100%; box-sizing: border-box; margin-bottom: 10px; border: 1px solid #cbd5e1; border-radius: 10px; display: block; }
+  button, .btn { background: #1f5fbf; color: #fff; font-weight: 600; text-decoration: none; }
+  .item { display: grid; grid-template-columns: 1fr 64px 90px; gap: 6px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h2>Resit Rasmi</h2>
+<div id="login">
+  <input id="pin" type="password" inputmode="numeric" placeholder="Teacher PIN">
+  <button id="unlock">Unlock</button>
+</div>
+<div id="form" hidden>
+  <select id="child"></select>
+  <input id="payer" placeholder="Dibayar oleh (parent's name)">
+  <input id="phone" type="tel" placeholder="Parent's WhatsApp, e.g. 0123456789">
+  <input id="month" placeholder="Untuk bulan, e.g. Januari 2027">
+  <div id="items"></div>
+  <input id="remark" placeholder="Remark (optional)">
+  <p><strong id="total">Total: RM0.00</strong></p>
+  <button id="create">Create receipt</button>
+</div>
+<p id="status" role="status"></p>
+<a id="pdf" class="btn" target="_blank" rel="noopener" hidden>View / download PDF</a>
+<a id="wa" class="btn" target="_blank" rel="noopener" hidden>Send via WhatsApp</a>
+<a href="index.html">Back to attendance</a>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzsqenYQLUBfnNbK4LJZ9kJTFiUOBmoCRUS3FxtoCP_GTMEeF0FvdKzd6thNSJu3W0/exec';
+const $ = id => document.getElementById(id);
+$('items').innerHTML = '<div class="item"><input placeholder="Description"><input type="number" min="1" placeholder="Qty"><input type="number" min="0" step="0.01" placeholder="RM/unit"></div>'.repeat(3);
+const items = () => [...document.querySelectorAll('.item')].map(row => {
+  const [desc, qty, price] = [...row.children].map(i => i.value);
+  return { desc, qty, price };
+});
+$('items').oninput = () => {
+  const sum = items().reduce((t, i) => t + i.qty * i.price, 0);
+  $('total').textContent = 'Total: RM' + sum.toFixed(2);
+};
+
+async function send(body) {
+  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ ...body, pin: $('pin').value.trim() }) });
+  return res.json();
+}
+
+$('unlock').onclick = async () => {
+  $('status').textContent = 'Loading…';
+  try {
+    const data = await send({ action: 'children' });
+    if (!data.ok) return $('status').textContent = data.message;
+    data.children.forEach(c => $('child').add(new Option(c.name + ' (' + c.id + ')', c.id)));
+    $('login').hidden = true;
+    $('form').hidden = false;
+    $('status').textContent = '';
+  } catch (e) {
+    $('status').textContent = 'Cannot reach the sheet.';
+  }
+};
+
+$('create').onclick = async () => {
+  $('create').disabled = true;
+  $('pdf').hidden = $('wa').hidden = true;
+  $('status').textContent = 'Creating receipt…';
+  try {
+    const data = await send({ action: 'receipt', childId: $('child').value, payer: $('payer').value,
+      phone: $('phone').value, month: $('month').value, remark: $('remark').value, items: items() });
+    $('status').textContent = data.message;
+    if (data.ok) {
+      $('pdf').href = data.pdfUrl;
+      $('wa').href = data.waUrl;
+      $('pdf').hidden = $('wa').hidden = false;
+    }
+  } catch (e) {
+    $('status').textContent = 'Connection lost. Check the Receipts tab before trying again.';
+  }
+  $('create').disabled = false;
+};
+</script>
+</body>
+</html>
