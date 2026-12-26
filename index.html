@@ -136,6 +136,7 @@ async function onScan(id) {
     if (data.ok) {
       await stopCamera(); // close the camera so the same code isn't scanned again
       $('start').textContent = 'Scan next child';
+      refreshBell(); // a late pick-up adds a fee
     }
     lastId = id;
     lastAt = Date.now();
@@ -243,10 +244,15 @@ function backToScanning() {
   $('pin').value = '';
   show('');
 }
-send({ action: 'count' }).then(d => {
-  $('badge').textContent = d.count;
-  $('badge').hidden = !d.count;
-}).catch(() => {});
+function refreshBell() {
+  send({ action: 'count' }).then(d => {
+    $('badge').textContent = d.count;
+    $('badge').hidden = !d.count;
+  }).catch(() => {});
+}
+refreshBell();
+// update again when the teacher comes back to the page
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshBell(); });
 $('pinCancel').onclick = backToScanning;
 $('regBack').onclick = backToScanning;
 </script>
